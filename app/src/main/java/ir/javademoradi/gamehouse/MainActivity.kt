@@ -136,6 +136,7 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
     var score by remember { mutableIntStateOf(0) }
     var deck by remember { mutableStateOf(makeDeck(level)) }
     var opened by remember { mutableStateOf(listOf<Int>()) }
+    var waitingForMismatch by remember { mutableStateOf(false) }
     var matched by remember { mutableStateOf(setOf<Int>()) }
     var moves by remember { mutableIntStateOf(0) }
     var notice by remember { mutableStateOf("دو کارت را انتخاب کن و جفت‌های یکسان را پیدا کن.") }
@@ -143,6 +144,7 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
         level = nextLevel
         deck = makeDeck(nextLevel)
         opened = emptyList()
+        waitingForMismatch = false
         matched = emptySet()
         moves = 0
         notice = "مرحله $level شروع شد؛ همه جفت‌ها را پیدا کن."
@@ -166,11 +168,13 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
                                     matched = matched + opened
                                     score += 10
                                     opened = emptyList()
+                                    waitingForMismatch = false
                                     notice = "آفرین! یک جفت پیدا شد."
                                     if (matched.size == deck.size) notice = "عالی بود! همه جفت‌ها پیدا شدند."
                                 } else {
                                     score = (score - 1).coerceAtLeast(0)
-                                    notice = "این دو کارت یکسان نیستند؛ دوباره تلاش کن."
+                                    waitingForMismatch = true
+                                    notice = "این دو کارت یکسان نیستند؛ جای آن‌ها را به خاطر بسپار و سپس ادامه بده."
                                 }
                             }
                         }, colors = CardDefaults.cardColors(containerColor = if (visible) Color(0xFFE2F4EC) else Color(0xFFDCE5FA))) {
@@ -181,6 +185,11 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
                     }
                     repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
                 }
+            }
+        }
+        if (waitingForMismatch) {
+            Button(onClick = { opened = emptyList(); waitingForMismatch = false; notice = "دو کارت بسته شدند؛ جفت بعدی را پیدا کن." }, Modifier.fillMaxWidth()) {
+                Text("ادامه؛ بستن کارت‌ها")
             }
         }
         if (matched.size == deck.size) {
