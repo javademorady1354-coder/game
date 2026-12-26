@@ -3,6 +3,7 @@ package ir.javademoradi.gamehouse
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -36,6 +38,7 @@ private val categories = listOf(
     GameCategory("هوش هیجانی و ارتباطی", "شناخت احساسات و ارتباط", "❤️"),
     GameCategory("مطالعه و تندخوانی", "درک مطلب و خواندن هدفمند", "📖")
 )
+private val symbols = listOf("🍎", "🚀", "🌟", "🐳", "🎈", "🍀", "🦋", "⚽", "🎨", "🌈", "🐱", "🍉")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +50,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MindHouseApp() {
     var selected by remember { mutableStateOf<GameCategory?>(null) }
+    var activeGame by remember { mutableStateOf("") }
     val palette = lightColorScheme(
         primary = Color(0xFF3157B7), secondary = Color(0xFF008C83),
         background = Color(0xFFF4F6FC), surface = Color.White
@@ -54,48 +58,11 @@ private fun MindHouseApp() {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(colorScheme = palette) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                if (selected == null) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        item {
-                            Text("بازی‌خانه ذهن برتر", fontSize = 27.sp, fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary)
-                            Text("بازی کنیم، بیاموزیم، بیندیشیم و هر روز برتر شویم.",
-                                Modifier.padding(top = 6.dp), fontSize = 14.sp)
-                            Card(Modifier.fillMaxWidth().padding(top = 18.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFFE7EEFF)),
-                                shape = RoundedCornerShape(20.dp)) {
-                                Column(Modifier.padding(18.dp)) {
-                                    Text("وَقُل رَّبِّ زِدْنِي عِلْمًا", fontSize = 22.sp,
-                                        fontWeight = FontWeight.Bold, color = Color(0xFF263F83))
-                                    Text("پروردگارا، بر دانشم بیفزا. (طه، ۱۱۴)",
-                                        Modifier.padding(top = 6.dp), fontSize = 14.sp)
-                                }
-                            }
-                            Text("دسته‌های بازی", Modifier.padding(top = 22.dp, bottom = 4.dp),
-                                fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        }
-                        items(categories) { item -> CategoryCard(item) { selected = item } }
-                        item {
-                            Text("سازنده: جواد مرادی طیولا",
-                                Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                                color = Color.Gray, fontSize = 13.sp)
-                        }
-                    }
-                } else {
-                    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text("بازگشت ←", Modifier.clickable { selected = null }.padding(8.dp),
-                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        Text(selected!!.emoji + "  " + selected!!.title, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                        Text(selected!!.description, fontSize = 16.sp)
-                        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                            Text("این بخش در حال آماده‌سازی است. بازی‌ها پس از پیاده‌سازی و آزمون در این قسمت قرار می‌گیرند.",
-                                Modifier.padding(18.dp), fontSize = 15.sp, lineHeight = 25.sp)
-                        }
-                    }
+                when (activeGame) {
+                    "memory" -> MemoryMatchGame { activeGame = "" }
+                    "difference" -> DifferenceGame { activeGame = "" }
+                    else -> if (selected == null) HomeScreen { selected = it }
+                    else CategoryScreen(selected!!, onBack = { selected = null }) { activeGame = it }
                 }
             }
         }
@@ -103,13 +70,193 @@ private fun MindHouseApp() {
 }
 
 @Composable
-private fun CategoryCard(category: GameCategory, onClick: () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+private fun HomeScreen(onSelect: (GameCategory) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Text("بازی‌خانه ذهن برتر", fontSize = 27.sp, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary)
+            Text("بازی کنیم، بیاموزیم، بیندیشیم و هر روز برتر شویم.",
+                Modifier.padding(top = 6.dp), fontSize = 14.sp)
+            Card(Modifier.fillMaxWidth().padding(top = 18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE7EEFF)),
+                shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("وَقُل رَّبِّ زِدْنِي عِلْمًا", fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold, color = Color(0xFF263F83))
+                    Text("پروردگارا، بر دانشم بیفزا. (طه، ۱۱۴)",
+                        Modifier.padding(top = 6.dp), fontSize = 14.sp)
+                }
+            }
+            Text("دسته‌های بازی", Modifier.padding(top = 22.dp, bottom = 4.dp),
+                fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        items(categories) { item -> CategoryCard(item) { onSelect(item) } }
+        item { Text("سازنده: جواد مرادی طیولا", Modifier.fillMaxWidth().padding(vertical = 18.dp),
+            color = Color.Gray, fontSize = 13.sp) }
+    }
+}
+
+@Composable
+private fun CategoryScreen(category: GameCategory, onBack: () -> Unit, onPlay: (String) -> Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("بازگشت ←", Modifier.clickable { onBack() }.padding(8.dp),
+            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        Text(category.emoji + "  " + category.title, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(category.description, fontSize = 16.sp)
+        if (category.title == "حافظه") {
+            GameLaunchCard("نبرد حافظه تصویری", "جفت‌های یکسان را پیدا کن؛ با هر مرحله تعداد کارت‌ها بیشتر می‌شود.", "memory") { onPlay(it) }
+        } else if (category.title == "دقت و تمرکز") {
+            GameLaunchCard("شکارچی تفاوت‌ها", "خانه‌ای را پیدا کن که نماد متفاوتی دارد؛ مراحل دشوارتر می‌شوند.", "difference") { onPlay(it) }
+        } else {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Text("بازی‌های این دسته در مراحل بعدی به برنامه افزوده می‌شوند.",
+                    Modifier.padding(18.dp), fontSize = 15.sp, lineHeight = 25.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GameLaunchCard(title: String, description: String, id: String, onPlay: (String) -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable { onPlay(id) },
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
+        shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(description, fontSize = 14.sp, lineHeight = 22.sp)
+            Button(onClick = { onPlay(id) }, modifier = Modifier.fillMaxWidth()) { Text("شروع بازی") }
+        }
+    }
+}
+
+@Composable
+private fun MemoryMatchGame(onBack: () -> Unit) {
+    var level by remember { mutableIntStateOf(1) }
+    var score by remember { mutableIntStateOf(0) }
+    var deck by remember { mutableStateOf(makeDeck(level)) }
+    var opened by remember { mutableStateOf(listOf<Int>()) }
+    var matched by remember { mutableStateOf(setOf<Int>()) }
+    var moves by remember { mutableIntStateOf(0) }
+    var notice by remember { mutableStateOf("دو کارت را انتخاب کن و جفت‌های یکسان را پیدا کن.") }
+    fun restart(nextLevel: Int = level) {
+        level = nextLevel
+        deck = makeDeck(nextLevel)
+        opened = emptyList()
+        matched = emptySet()
+        moves = 0
+        notice = "مرحله $level شروع شد؛ همه جفت‌ها را پیدا کن."
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("بازگشت ←", Modifier.clickable { onBack() }.padding(6.dp), color = MaterialTheme.colorScheme.primary)
+        Text("🧠 نبرد حافظه تصویری", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("مرحله: $level     امتیاز: $score     حرکت: $moves", fontWeight = FontWeight.SemiBold)
+        Text(notice, fontSize = 14.sp)
+        val columns = if (deck.size <= 8) 2 else 3
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            deck.indices.chunked(columns).forEach { line ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    line.forEach { index ->
+                        val visible = index in opened || index in matched
+                        Card(Modifier.weight(1f).height(78.dp).clickable(enabled = !visible && opened.size < 2 && matched.size < deck.size) {
+                            opened = opened + index
+                            if (opened.size == 2) {
+                                moves++
+                                if (deck[opened[0]] == deck[opened[1]]) {
+                                    matched = matched + opened
+                                    score += 10
+                                    opened = emptyList()
+                                    notice = "آفرین! یک جفت پیدا شد."
+                                    if (matched.size == deck.size) notice = "عالی بود! همه جفت‌ها پیدا شدند."
+                                } else {
+                                    score = (score - 1).coerceAtLeast(0)
+                                    notice = "این دو کارت یکسان نیستند؛ دوباره تلاش کن."
+                                }
+                            }
+                        }, colors = CardDefaults.cardColors(containerColor = if (visible) Color(0xFFE2F4EC) else Color(0xFFDCE5FA))) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(if (visible) deck[index] else "؟", fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+        if (matched.size == deck.size) {
+            Button(onClick = { restart(level + 1) }, Modifier.fillMaxWidth()) { Text("مرحله بعد") }
+        }
+        OutlinedButton(onClick = { restart() }, Modifier.fillMaxWidth()) { Text("شروع دوباره مرحله") }
+        Text("راهنما: جای کارت‌ها را به خاطر بسپار. هر جفت درست ۱۰ امتیاز دارد.",
+            fontSize = 12.sp, color = Color.DarkGray)
+    }
+}
+
+private fun makeDeck(level: Int): List<String> {
+    val pairs = (4 + (level - 1).coerceAtMost(2))
+    return (symbols.take(pairs).flatMap { listOf(it, it) }).shuffled()
+}
+
+@Composable
+private fun DifferenceGame(onBack: () -> Unit) {
+    var level by remember { mutableIntStateOf(1) }
+    var score by remember { mutableIntStateOf(0) }
+    var solved by remember { mutableStateOf(false) }
+    var target by remember { mutableIntStateOf(4) }
+    var options by remember { mutableStateOf(emptyList<String>()) }
+    var message by remember { mutableStateOf("نماد متفاوت را پیدا کن.") }
+    fun newRound() {
+        target = (0 until 9).random()
+        val base = symbols[(level - 1) % symbols.size]
+        var odd = symbols[(level + 3) % symbols.size]
+        if (odd == base) odd = symbols[(level + 4) % symbols.size]
+        options = List(9) { if (it == target) odd else base }
+        solved = false
+        message = "کدام خانه با بقیه فرق دارد؟"
+    }
+    LaunchedEffect(Unit) { newRound() }
+    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("بازگشت ←", Modifier.clickable { onBack() }.padding(6.dp), color = MaterialTheme.colorScheme.primary)
+        Text("🎯 شکارچی تفاوت‌ها", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("مرحله: $level     امتیاز: $score", fontWeight = FontWeight.SemiBold)
+        Text(message, fontSize = 15.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            options.chunked(3).forEachIndexed { rowIndex, row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    row.forEachIndexed { colIndex, symbol ->
+                        val index = rowIndex * 3 + colIndex
+                        Card(Modifier.weight(1f).height(82.dp).clickable(enabled = !solved) {
+                            if (index == target) {
+                                score += 10 + level
+                                solved = true
+                                message = "درست پیدا کردی! امتیاز گرفتی."
+                            } else {
+                                score = (score - 2).coerceAtLeast(0)
+                                message = "این خانه متفاوت نیست؛ دوباره دقت کن."
+                            }
+                        }, colors = CardDefaults.cardColors(
+                            containerColor = if (solved && index == target) Color(0xFFD8F3E5) else Color.White
+                        )) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(symbol, fontSize = 30.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (solved) Button(onClick = { level++; newRound() }, Modifier.fillMaxWidth()) { Text("مرحله بعد") }
+        OutlinedButton(onClick = { newRound() }, Modifier.fillMaxWidth()) { Text("تکرار مرحله") }
+        Text("هر پاسخ درست امتیاز دارد. با پیشرفت مرحله‌ها، نمادها متنوع‌تر می‌شوند.",
+            fontSize = 12.sp, color = Color.DarkGray)
+    }
+}
+
+@Composable
+private fun CategoryCard(category: GameCategory, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp)) {
             Text(category.emoji + "  " + category.title, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(category.description, Modifier.padding(top = 5.dp), color = Color.DarkGray, fontSize = 13.sp)
