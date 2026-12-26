@@ -7,12 +7,35 @@ android {
     namespace = "ir.javademoradi.gamehouse"
     compileSdk = 35
     defaultConfig {
-        // شناسه موقت؛ پیش از انتشار نخستین نسخه باید تأیید نهایی شود.
+        // شناسه ثابت برنامه؛ در نسخه‌های بعدی هرگز تغییر نکند.
         applicationId = "ir.javademoradi.gamehouse"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+    }
+    signingConfigs {
+        create("release") {
+            val encodedStore = System.getenv("ANDROID_KEYSTORE_BASE64")
+            val storePasswordValue = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            val keyAliasValue = System.getenv("ANDROID_KEY_ALIAS")
+            val keyPasswordValue = System.getenv("ANDROID_KEY_PASSWORD")
+            if (!encodedStore.isNullOrBlank()) {
+                val keystoreFile = rootProject.file("app/release-keystore.jks")
+                keystoreFile.parentFile.mkdirs()
+                keystoreFile.writeBytes(java.util.Base64.getDecoder().decode(encodedStore))
+                storeFile = keystoreFile
+                storePassword = storePasswordValue
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
     }
     buildFeatures { compose = true }
     compileOptions {
