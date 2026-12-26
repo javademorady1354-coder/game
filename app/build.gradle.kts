@@ -20,14 +20,14 @@ android {
             val storePasswordValue = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             val keyAliasValue = System.getenv("ANDROID_KEY_ALIAS")
             val keyPasswordValue = System.getenv("ANDROID_KEY_PASSWORD")
-            if (!encodedStore.isNullOrBlank()) {
+            if (!encodedStore.isNullOrBlank() && !storePasswordValue.isNullOrBlank() && !keyAliasValue.isNullOrBlank() && !keyPasswordValue.isNullOrBlank()) {
                 val keystoreFile = rootProject.file("app/release-keystore.jks")
                 keystoreFile.parentFile.mkdirs()
                 keystoreFile.writeBytes(java.util.Base64.getDecoder().decode(encodedStore))
                 storeFile = keystoreFile
-                storePassword = storePasswordValue
-                keyAlias = keyAliasValue
-                keyPassword = keyPasswordValue
+                storePassword = storePasswordValue!!
+                keyAlias = keyAliasValue!!
+                keyPassword = keyPasswordValue!!
             }
         }
     }
