@@ -75,7 +75,9 @@ private fun MindHouseApp() {
 }
 
 @Composable
-private fun HomeScreen(onSelect: (GameCategory) -> Unit) {\n    val context = LocalContext.current\n    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
+private fun HomeScreen(onSelect: (GameCategory) -> Unit) {
+    val context = LocalContext.current
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text("بازی‌خانه ذهن برتر", fontSize = 27.sp, fontWeight = FontWeight.Bold,
@@ -92,7 +94,16 @@ private fun HomeScreen(onSelect: (GameCategory) -> Unit) {\n    val context = Lo
                         Modifier.padding(top = 6.dp), fontSize = 14.sp)
                 }
             }
-            OutlinedButton(\n                onClick = {\n                    val updatePage = Uri.parse("https://github.com/javademorady1354-coder/game/releases/latest")\n                    context.startActivity(Intent(Intent.ACTION_VIEW, updatePage))\n                },\n                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)\n            ) { Text("به‌روزرسانی برنامه") }\n            Text("برای دریافت نسخه جدید، این گزینه را بزنید؛ نصب نسخه هم‌امضا بدون حذف نسخه فعلی انجام می‌شود.")\n            Text("دسته‌های بازی", Modifier.padding(top = 22.dp, bottom = 4.dp),\n                fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            OutlinedButton(
+                onClick = {
+                    val updatePage = Uri.parse("https://github.com/javademorady1354-coder/game/releases/latest")
+                    context.startActivity(Intent(Intent.ACTION_VIEW, updatePage))
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+            ) { Text("به‌روزرسانی برنامه") }
+            Text("برای دریافت نسخه جدید، این گزینه را بزنید؛ نصب نسخه هم‌امضا بدون حذف نسخه فعلی انجام می‌شود.")
+            Text("دسته‌های بازی", Modifier.padding(top = 22.dp, bottom = 4.dp),
+                fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         items(categories) { item -> CategoryCard(item) { onSelect(item) } }
         item { Text("سازنده: جواد مرادی طیولا", Modifier.fillMaxWidth().padding(vertical = 18.dp),
