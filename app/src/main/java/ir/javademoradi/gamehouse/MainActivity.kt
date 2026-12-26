@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 private data class GameCategory(val title: String, val description: String, val emoji: String)
 private val categories = listOf(
@@ -141,6 +142,19 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
     LaunchedEffect(level, score) {
         progressPrefs.edit().putInt("memory_level", level).putInt("memory_score", score).apply()
     }
+    var timeLimit by remember { mutableIntStateOf(60) }
+    var remainingSeconds by remember { mutableIntStateOf(60) }
+    var timerRunning by remember { mutableStateOf(true) }
+    var timeExpired by remember { mutableStateOf(false) }
+    LaunchedEffect(timerRunning, remainingSeconds) {
+        if (timerRunning && remainingSeconds > 0) {
+            delay(1000)
+            remainingSeconds--
+        } else if (timerRunning && remainingSeconds == 0) {
+            timerRunning = false
+            timeExpired = true
+        }
+    }
     var deck by remember { mutableStateOf(makeDeck(level)) }
     var opened by remember { mutableStateOf(listOf<Int>()) }
     var waitingForMismatch by remember { mutableStateOf(false) }
@@ -149,6 +163,9 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
     var notice by remember { mutableStateOf("دو کارت را انتخاب کن و جفت‌های یکسان را پیدا کن.") }
     fun restart(nextLevel: Int = level) {
         level = nextLevel
+        remainingSeconds = timeLimit
+        timeExpired = false
+        timerRunning = timeLimit > 0
         deck = makeDeck(nextLevel)
         opened = emptyList()
         waitingForMismatch = false
@@ -160,6 +177,19 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
         Text("بازگشت ←", Modifier.clickable { onBack() }.padding(6.dp), color = MaterialTheme.colorScheme.primary)
         Text("🧠 نبرد حافظه تصویری", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("مرحله: $level     امتیاز: $score     حرکت: $moves", fontWeight = FontWeight.SemiBold)
+        Text("زمان: " + if (timeLimit == 0) "آزاد" else "${remainingSeconds} ثانیه",
+            fontWeight = FontWeight.SemiBold, color = if (timeExpired) Color.Red else MaterialTheme.colorScheme.primary)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(30, 60, 90, 120, 0).forEach { seconds ->
+                FilterChip(selected = timeLimit == seconds, onClick = {
+                    timeLimit = seconds
+                    remainingSeconds = seconds
+                    timeExpired = false
+                    timerRunning = seconds > 0
+                }, label = { Text(if (seconds == 0) "آزاد" else "$seconds ثانیه") })
+            }
+        }
+        if (timeExpired) Text("زمان این مرحله تمام شد؛ زمان دیگری انتخاب کن و دوباره شروع کن.", color = Color.Red)
         Text(notice, fontSize = 14.sp)
         val columns = if (deck.size <= 8) 2 else 3
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,7 +197,7 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     line.forEach { index ->
                         val visible = index in opened || index in matched
-                        Card(Modifier.weight(1f).height(78.dp).clickable(enabled = !visible && opened.size < 2 && matched.size < deck.size) {
+                        Card(Modifier.weight(1f).height(78.dp).clickable(enabled = !timeExpired && !visible && opened.size < 2 && matched.size < deck.size) {
                             opened = opened + index
                             if (opened.size == 2) {
                                 moves++
@@ -222,11 +252,27 @@ private fun DifferenceGame(onBack: () -> Unit) {
     LaunchedEffect(level, score) {
         progressPrefs.edit().putInt("difference_level", level).putInt("difference_score", score).apply()
     }
+    var timeLimit by remember { mutableIntStateOf(60) }
+    var remainingSeconds by remember { mutableIntStateOf(60) }
+    var timerRunning by remember { mutableStateOf(true) }
+    var timeExpired by remember { mutableStateOf(false) }
+    LaunchedEffect(timerRunning, remainingSeconds) {
+        if (timerRunning && remainingSeconds > 0) {
+            delay(1000)
+            remainingSeconds--
+        } else if (timerRunning && remainingSeconds == 0) {
+            timerRunning = false
+            timeExpired = true
+        }
+    }
     var solved by remember { mutableStateOf(false) }
     var target by remember { mutableIntStateOf(4) }
     var options by remember { mutableStateOf(emptyList<String>()) }
     var message by remember { mutableStateOf("نماد متفاوت را پیدا کن.") }
     fun newRound() {
+        remainingSeconds = timeLimit
+        timeExpired = false
+        timerRunning = timeLimit > 0
         target = (0 until 9).random()
         val base = symbols[(level - 1) % symbols.size]
         var odd = symbols[(level + 3) % symbols.size]
@@ -240,13 +286,26 @@ private fun DifferenceGame(onBack: () -> Unit) {
         Text("بازگشت ←", Modifier.clickable { onBack() }.padding(6.dp), color = MaterialTheme.colorScheme.primary)
         Text("🎯 شکارچی تفاوت‌ها", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("مرحله: $level     امتیاز: $score", fontWeight = FontWeight.SemiBold)
+        Text("زمان: " + if (timeLimit == 0) "آزاد" else "${remainingSeconds} ثانیه",
+            fontWeight = FontWeight.SemiBold, color = if (timeExpired) Color.Red else MaterialTheme.colorScheme.primary)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(15, 30, 60, 90, 0).forEach { seconds ->
+                FilterChip(selected = timeLimit == seconds, onClick = {
+                    timeLimit = seconds
+                    remainingSeconds = seconds
+                    timeExpired = false
+                    timerRunning = seconds > 0
+                }, label = { Text(if (seconds == 0) "آزاد" else "$seconds ثانیه") })
+            }
+        }
+        if (timeExpired) Text("زمان تمام شد؛ زمان دیگری انتخاب کن و مرحله را دوباره آغاز کن.", color = Color.Red)
         Text(message, fontSize = 15.sp)
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             options.chunked(3).forEachIndexed { rowIndex, row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     row.forEachIndexed { colIndex, symbol ->
                         val index = rowIndex * 3 + colIndex
-                        Card(Modifier.weight(1f).height(82.dp).clickable(enabled = !solved) {
+                        Card(Modifier.weight(1f).height(82.dp).clickable(enabled = !solved && !timeExpired) {
                             if (index == target) {
                                 score += 10 + level
                                 solved = true
