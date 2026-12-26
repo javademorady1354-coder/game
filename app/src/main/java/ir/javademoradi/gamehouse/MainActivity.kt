@@ -1,5 +1,6 @@
 package ir.javademoradi.gamehouse
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -132,8 +134,13 @@ private fun GameLaunchCard(title: String, description: String, id: String, onPla
 
 @Composable
 private fun MemoryMatchGame(onBack: () -> Unit) {
-    var level by remember { mutableIntStateOf(1) }
-    var score by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val progressPrefs = remember(context) { context.getSharedPreferences("game_progress", Context.MODE_PRIVATE) }
+    var level by remember { mutableIntStateOf(progressPrefs.getInt("memory_level", 1)) }
+    var score by remember { mutableIntStateOf(progressPrefs.getInt("memory_score", 0)) }
+    LaunchedEffect(level, score) {
+        progressPrefs.edit().putInt("memory_level", level).putInt("memory_score", score).apply()
+    }
     var deck by remember { mutableStateOf(makeDeck(level)) }
     var opened by remember { mutableStateOf(listOf<Int>()) }
     var waitingForMismatch by remember { mutableStateOf(false) }
@@ -208,8 +215,13 @@ private fun makeDeck(level: Int): List<String> {
 
 @Composable
 private fun DifferenceGame(onBack: () -> Unit) {
-    var level by remember { mutableIntStateOf(1) }
-    var score by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val progressPrefs = remember(context) { context.getSharedPreferences("game_progress", Context.MODE_PRIVATE) }
+    var level by remember { mutableIntStateOf(progressPrefs.getInt("difference_level", 1)) }
+    var score by remember { mutableIntStateOf(progressPrefs.getInt("difference_score", 0)) }
+    LaunchedEffect(level, score) {
+        progressPrefs.edit().putInt("difference_level", level).putInt("difference_score", score).apply()
+    }
     var solved by remember { mutableStateOf(false) }
     var target by remember { mutableIntStateOf(4) }
     var options by remember { mutableStateOf(emptyList<String>()) }
