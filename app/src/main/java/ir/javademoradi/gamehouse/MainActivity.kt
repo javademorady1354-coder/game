@@ -101,7 +101,7 @@ private fun HomeScreen(onSelect: (GameCategory) -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
             ) { Text("به‌روزرسانی برنامه") }
-            Text("برای دریافت نسخه جدید، این گزینه را بزنید؛ نصب نسخه هم‌امضا بدون حذف نسخه فعلی انجام می‌شود.")
+            Text("پس از انتشار نسخه جدید، از این بخش می‌توانید صفحه دریافت آن را باز کنید.")
             Text("دسته‌های بازی", Modifier.padding(top = 22.dp, bottom = 4.dp),
                 fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
