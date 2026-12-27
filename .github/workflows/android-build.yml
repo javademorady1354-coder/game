@@ -1,14 +1,15 @@
-name: Android debug build
+name: Android builds
 on:
   push:
     branches: [ main, android-foundation ]
   pull_request:
     branches: [ main ]
 concurrency:
-  group: android-debug-${{ github.ref }}
+  group: android-build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
+  debug:
+    name: Build debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -26,4 +27,51 @@ jobs:
         with:
           name: gamekhane-zehen-bartar-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  release:
+    name: Build permanently signed release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check signing secrets
+        id: signing
+        shell: bash
+        env:
+          STORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS_VALUE: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD_VALUE: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$STORE_B64" && -n "$STORE_PASSWORD" && -n "$KEY_ALIAS_VALUE" && -n "$KEY_PASSWORD_VALUE" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets are configured."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Release build skipped: signing secrets are not all configured."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.signing.outputs.ready == 'true'
+      - uses: actions/setup-java@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          gradle-version: '8.9'
+      - name: Build signed release APK
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle --no-daemon --stacktrace :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          name: gamekhane-zehen-bartar-release-signed
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
