@@ -43,7 +43,7 @@ private fun makeChallenge(kind: Int, level: Int): Challenge {
     val n = (level + 2).coerceAtMost(9)
     return when (kind) {
         0 -> {
-            val a = (1..4).map { ((it * 3 + level) % 9 + 1).toString() }
+            val a = (0..3).map { ((level + it * 2) % 9 + 1).toString() }
             val correct = a.joinToString("")
             val options = listOf(correct, a.drop(1).joinToString("") + a.first(), a.reversed().joinToString(""), listOf(a[1], a[0], a[2], a[3]).joinToString(""))
             Challenge("به ترتیب اعداد نگاه کن و گزینه‌ای را انتخاب کن که همان ترتیب را حفظ کرده است:\n\n${a.joinToString("  •  ")}", options, 0, "ترتیب نمایش اعداد را به خاطر بسپار.")
