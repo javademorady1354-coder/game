@@ -432,6 +432,43 @@ private fun makeSkillRound(category: Int, mode: Int, level: Int): SkillRound {
             SkillRound("داستان‌سپاری", words.joinToString("، "), "کدام واژه در فهرست وجود داشت؟",
                 listOf("پرنده", "دریا", "کوه", "دفتر"), "پرنده", "برای هر واژه یک تصویر ذهنی بساز.")
         }
+        4 -> {
+            val shapes = listOf("●", "▲", "◆", "■").let { list -> List(5) { list[(it + level) % it.size] } }
+            val answer = shapes.joinToString(" ")
+            SkillRound("ردیف شکل‌ها", answer, "کدام گزینه همان ردیف را نشان می‌دهد؟",
+                listOf(answer, shapes.reversed().joinToString(" "), (shapes.drop(1) + shapes.first()).joinToString(" "), "● ▲ ■ ◆ ●"),
+                answer, "ترتیب شکل‌ها را از چپ به راست به خاطر بسپار.")
+        }
+        5 -> {
+            val words = listOf("ابر", "باران", "رود", "دریا", "موج")
+            SkillRound("توالی واژه‌ها", words.joinToString(" ← "), "واژه سوم کدام بود؟",
+                listOf(words[2], words[1], words[3], "کوه"), words[2], "ترتیب واژه‌ها را به خاطر بیاور.")
+        }
+        6 -> {
+            val positions = listOf("بالا-چپ", "بالا-راست", "پایین-چپ", "پایین-راست")
+            val answer = positions[(level - 1) % positions.size]
+            SkillRound("نقشه ذهنی", "نقطه روشن: $answer", "نقطه در کدام بخش قرار داشت؟",
+                listOf(answer, "بالا-وسط", "مرکز", positions[level % positions.size]), answer,
+                "موقعیت افقی و عمودی را با هم به خاطر بسپار.")
+        }
+        7 -> {
+            val pair = listOf("ماه-شب", "خورشید-روز", "کتاب-مطالعه", "باران-ابر")[level % 4]
+            val answer = pair.substringAfter("-")
+            SkillRound("جفت‌یابی واژه‌ها", pair, "واژه دوم کدام بود؟",
+                listOf(answer, "پنجره", "مداد", "بهار"), answer, "دو واژه را به صورت یک جفت در ذهن نگه دار.")
+        }
+        8 -> {
+            val sequence = (1..5).map { it * (level + 1) }
+            val answer = sequence[2].toString()
+            SkillRound("عدد گمشده", sequence.joinToString(" • "), "عدد سوم کدام بود؟",
+                listOf(answer, sequence[1].toString(), sequence[3].toString(), (sequence[2] + 1).toString()),
+                answer, "جایگاه سوم زنجیره را به خاطر بیاور.")
+        }
+        9 -> {
+            val words = listOf("چراغ", "کتاب", "پرنده", "پنجره")
+            SkillRound("داستان‌سپاری", words.joinToString("، "), "کدام واژه در فهرست وجود داشت؟",
+                listOf("پرنده", "دریا", "کوه", "دفتر"), "پرنده", "برای هر واژه یک تصویر ذهنی بساز.")
+        }
         else -> {
             val seq = (0 until n).map { ((level + it * 3) % 9 + 1).toString() }
             val answer = seq.reversed().joinToString(" ")
@@ -467,6 +504,35 @@ private fun makeSkillRound(category: Int, mode: Int, level: Int): SkillRound {
         4 -> {
             val pattern = listOf("▲", "●", "▲", "■", "▲")
             SkillRound("شمارش هدفمند", pattern.joinToString("  "), "نماد ▲ چند بار تکرار شده است؟",
+                listOf("3", "2", "4", "5"), "3", "فقط نماد هدف را بشمار.")
+        }
+        5 -> {
+            val target = listOf("قرمز", "آبی", "سبز", "زرد")[(level - 1) % 4]
+            SkillRound("رنگ و واژه", "به نام رنگ توجه کن: $target", "کدام گزینه با رنگ هدف یکسان است؟",
+                listOf(target, "بنفش", "نارنجی", "قهوه‌ای"), target, "نام رنگ را با گزینه‌ها مقایسه کن.")
+        }
+        6 -> {
+            val target = listOf("◆", "●", "▲", "■")[(level - 1) % 4]
+            val sequence = listOf("●", target, "■", "▲", target)
+            SkillRound("ردیابی الگو", sequence.joinToString("  "), "نماد هدف چند بار آمده است؟",
+                listOf("2", "1", "3", "4"), "2", "تعداد تکرار نماد هدف را بررسی کن.")
+        }
+        7 -> {
+            SkillRound("تمرکز عددی", "اعداد: 2، 4، 6، 8، 10", "چند عدد زوج در فهرست دیده می‌شود؟",
+                listOf("5", "4", "3", "6"), "5", "همه اعداد نمایش‌داده‌شده زوج هستند.")
+        }
+        8 -> {
+            val target = listOf("★", "●", "◆", "▲")[(level - 1) % 4]
+            SkillRound("نماد پنهان", "ردیف: ○  $target  □  △  $target", "کدام نماد دو بار تکرار شده است؟",
+                listOf(target, "○", "□", "△"), target, "نمادهای ردیف را با هم مقایسه کن.")
+        }
+        9 -> {
+            val answer = listOf("بالا", "پایین", "چپ", "راست")[(level - 1) % 4]
+            SkillRound("جهت‌یابی سریع", "نقطه در سمت $answer قرار دارد.", "کدام جهت با نشانه هدف یکسان است؟",
+                listOf(answer, "مرکز", "مورب", "پشت"), answer, "جهت نوشته‌شده را با گزینه‌ها تطبیق بده.")
+        }
+        4 -> {
+            SkillRound("شمارش هدفمند", "▲  ●  ▲  ■  ▲", "نماد ▲ چند بار تکرار شده است؟",
                 listOf("3", "2", "4", "5"), "3", "فقط نماد هدف را بشمار.")
         }
         5 -> {
