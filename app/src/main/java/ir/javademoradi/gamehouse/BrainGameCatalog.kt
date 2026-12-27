@@ -44,15 +44,16 @@ private fun makeChallenge(kind: Int, level: Int): Challenge {
     return when (kind) {
         0 -> {
             val a = (1..4).map { ((it * 3 + level) % 9 + 1).toString() }
-            val options = listOf(a.joinToString(""), a.reversed().joinToString(""), a.drop(1).joinToString(""), a.shuffled().joinToString(""))
+            val correct = a.joinToString("")
+            val options = listOf(correct, a.drop(1).joinToString("") + a.first(), a.reversed().joinToString(""), listOf(a[1], a[0], a[2], a[3]).joinToString(""))
             Challenge("به ترتیب اعداد نگاه کن و گزینه‌ای را انتخاب کن که همان ترتیب را حفظ کرده است:\n\n${a.joinToString("  •  ")}", options, 0, "ترتیب نمایش اعداد را به خاطر بسپار.")
         }
         1 -> {
             val symbols = listOf("●","◆","▲","■")
             val base = symbols[(level + 1) % symbols.size]
             val odd = symbols[(level + 2) % symbols.size]
-            val options = listOf("$base  $base  $base", "$base  $odd  $base", "$base  $base  $base", "$base  $base  $base")
-            Challenge("کدام ردیف با بقیه متفاوت است؟", options, 1, "به نماد میانی ردیف‌ها دقت کن.")
+            val options = listOf("$odd  $base  $base", "$base  $odd  $base", "$base  $base  $odd", "$base  $base  $base")
+            Challenge("کدام ردیف از سه نماد یکسان تشکیل شده است؟", options, 3, "ردیفی را پیدا کن که هر سه نمادش مثل هم باشند.")
         }
         2 -> {
             val x = level + 4
@@ -64,8 +65,11 @@ private fun makeChallenge(kind: Int, level: Int): Challenge {
         3 -> {
             val words = listOf("کتاب","باران","اندیشه","آموزش","مهربانی")
             val word = words[level % words.size]
-            val choices = listOf(word.reversed(), word, word.drop(1) + word.first(), word.reversed().drop(1) + word.last())
-            Challenge("کدام گزینه واژه «$word» را وارونه نشان می‌دهد؟", choices, 0, "حروف واژه را از آخر به اول بخوان.")
+            val rotated = word.drop(1) + word.first()
+            val swapped = word.toCharArray().also { if (it.size > 1) { val t = it[0]; it[0] = it[1]; it[1] = t } }.concatToString()
+            val choices = listOf(word.reversed(), word, rotated, swapped).distinct()
+            val padded = (choices + listOf("دانایی", "بهار", "کتابخانه")).distinct().take(4)
+            Challenge("کدام گزینه واژه «$word» را وارونه نشان می‌دهد؟", padded, padded.indexOf(word.reversed()), "حروف واژه را از آخر به اول بخوان.")
         }
         else -> {
             val facts = listOf(
