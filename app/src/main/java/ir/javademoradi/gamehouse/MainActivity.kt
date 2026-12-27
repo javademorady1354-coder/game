@@ -375,7 +375,7 @@ private fun makeSkillRound(category: Int, mode: Int, level: Int): SkillRound {
             val seq = (0 until n).map { ((level * 3 + it * 2) % 9 + 1).toString() }
             val answer = seq.joinToString(" ")
             SkillRound("زنجیره اعداد", answer, "کدام گزینه همان ترتیب را حفظ کرده است؟",
-                listOf(answer, seq.reversed().joinToString(" "), (seq.drop(1) + seq.first()).joinToString(" "), seq.joinToString(" ")).distinct(),
+                listOf(answer, seq.reversed().joinToString(" "), (seq.drop(1) + seq.first()).joinToString(" "), (seq.dropLast(1) + ((seq.last().toInt() % 9) + 1).toString()).joinToString(" ")).distinct(),
                 answer, "جایگاه هر عدد را به خاطر بسپار.")
         }
         2 -> {
@@ -421,7 +421,7 @@ private fun makeSkillRound(category: Int, mode: Int, level: Int): SkillRound {
             val count = (level % 4) + 2
             val pattern = List(7) { if (it < count) "●" else "○" }.joinToString("  ")
             SkillRound("شمارش سریع", pattern, "چند دایره توپر وجود دارد؟",
-                listOf(count.toString(), "2", "3", "4").distinct(), count.toString(), "فقط دایره‌های توپر را بشمار.")
+                listOf(count.toString(), "0", "1", "8").distinct(), count.toString(), "فقط دایره‌های توپر را بشمار.")
         }
         else -> {
             val target = listOf("▲", "◆", "●", "■")[(level - 1) % 4]
