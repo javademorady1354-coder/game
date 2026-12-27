@@ -66,6 +66,7 @@ private fun MindHouseApp() {
                 when {
                     activeGame == "0_0" -> MemoryMatchGame(onBack = { activeGame = "" })
                     activeGame == "1_0" -> DifferenceGame(onBack = { activeGame = "" })
+                    activeGame.startsWith("0_") || activeGame.startsWith("1_") -> DedicatedSkillGame(gameId = activeGame, onBack = { activeGame = "" })
                     activeGame.isNotEmpty() -> BrainGameScreen(gameId = activeGame, onBack = { activeGame = "" })
                     selected == null -> HomeScreen { selected = it }
                     else -> CategoryScreen(selected!!, onBack = { selected = null }) { activeGame = it }
@@ -358,5 +359,145 @@ private fun CategoryCard(category: GameCategory, onClick: () -> Unit) {
             Text(category.emoji + "  " + category.title, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(category.description, Modifier.padding(top = 5.dp), color = Color.DarkGray, fontSize = 13.sp)
         }
+    }
+}
+
+
+private data class SkillRound(
+    val title: String, val study: String, val prompt: String,
+    val choices: List<String>, val answer: String, val hint: String
+)
+
+private fun makeSkillRound(category: Int, mode: Int, level: Int): SkillRound {
+    val n = (level + 3).coerceAtMost(6)
+    if (category == 0) return when (mode) {
+        1 -> {
+            val seq = (0 until n).map { ((level * 3 + it * 2) % 9 + 1).toString() }
+            val answer = seq.joinToString(" ")
+            SkillRound("زنجیره اعداد", answer, "کدام گزینه همان ترتیب را حفظ کرده است؟",
+                listOf(answer, seq.reversed().joinToString(" "), (seq.drop(1) + seq.first()).joinToString(" "), seq.joinToString(" ")).distinct(),
+                answer, "جایگاه هر عدد را به خاطر بسپار.")
+        }
+        2 -> {
+            val words = listOf("باران", "پنجره", "کتاب", "پرنده", "بهار", "چراغ").take(4 + (level % 3))
+            val answer = words[level % words.size]
+            SkillRound("یادآوری واژه‌ها", words.joinToString(" • "), "کدام واژه در فهرست دیده می‌شد؟",
+                (listOf(answer) + listOf("دریا", "کوهستان", "مداد").filter { it !in words }.take(3)),
+                answer, "واژه‌ها را با تصویر ذهنی به خاطر بسپار.")
+        }
+        3 -> {
+            val row = (level % 3) + 1
+            val col = ((level * 2) % 3) + 1
+            val answer = "ردیف " + row + "، ستون " + col
+            SkillRound("جایگاه‌یابی", "خانه روشن‌شده: " + row + " - " + col, "کدام خانه روشن شده بود؟",
+                listOf(answer, "ردیف " + col + "، ستون " + row, "ردیف 1، ستون 1", "ردیف 3، ستون 3").distinct(),
+                answer, "شماره ردیف و ستون را جداگانه به خاطر بسپار.")
+        }
+        else -> {
+            val seq = (0 until n).map { ((level + it * 3) % 9 + 1).toString() }
+            val answer = seq.reversed().joinToString(" ")
+            SkillRound("حافظه وارونه", seq.joinToString(" • "), "اعداد را از آخر به اول انتخاب کن.",
+                listOf(answer, seq.joinToString(" "), seq.drop(1).joinToString(" "), seq.reversed().drop(1).joinToString(" ")).distinct(),
+                answer, "آخرین عدد باید نخستین عدد پاسخ باشد.")
+        }
+    }
+    return when (mode) {
+        1 -> {
+            val target = listOf("◆", "▲", "●", "■")[(level - 1) % 4]
+            val targetIndex = (level * 3) % 4
+            val options = listOf("●", "▲", "■", "◆").mapIndexed { i, symbol ->
+                "گزینه " + (i + 1) + ": " + if (i == targetIndex) target else symbol
+            }
+            SkillRound("ردیابی نشانه", "نماد هدف: " + target, "کدام گزینه نماد هدف را دارد؟",
+                options, "گزینه " + (targetIndex + 1) + ": " + target, "شکل هدف را با چهار گزینه مقایسه کن.")
+        }
+        2 -> {
+            val colors = listOf("قرمز", "آبی", "سبز", "زرد")
+            val answer = colors[(level - 1) % 4]
+            SkillRound("تمرکز رنگ‌ها", "رنگ مورد نظر: " + answer, "کدام گزینه دقیقاً نام رنگ هدف است؟",
+                colors.shuffled(), answer, "به خود نام رنگ توجه کن.")
+        }
+        3 -> {
+            val count = (level % 4) + 2
+            val pattern = List(7) { if (it < count) "●" else "○" }.joinToString("  ")
+            SkillRound("شمارش سریع", pattern, "چند دایره توپر وجود دارد؟",
+                listOf(count.toString(), "2", "3", "4").distinct(), count.toString(), "فقط دایره‌های توپر را بشمار.")
+        }
+        else -> {
+            val target = listOf("▲", "◆", "●", "■")[(level - 1) % 4]
+            val answer = "$target  ○  $target"
+            SkillRound("جزئیات پنهان", "الگوی هدف: " + answer, "کدام گزینه دقیقاً با الگو برابر است؟",
+                listOf(answer, "$target  $target  ○", "○  $target  $target", "$target  ○  ○"),
+                answer, "هم شکل‌ها و هم جایگاه آن‌ها مهم است.")
+        }
+    }
+}
+
+@Composable
+private fun DedicatedSkillGame(gameId: String, onBack: () -> Unit) {
+    val parts = gameId.split("_")
+    val category = parts.getOrNull(0)?.toIntOrNull() ?: 0
+    val mode = parts.getOrNull(1)?.toIntOrNull() ?: 1
+    var level by remember(gameId) { mutableIntStateOf(1) }
+    var score by remember(gameId) { mutableIntStateOf(0) }
+    var selected by remember(gameId) { mutableStateOf("") }
+    var answered by remember(gameId) { mutableStateOf(false) }
+    var reveal by remember(gameId) { mutableStateOf(true) }
+    var hint by remember(gameId) { mutableStateOf(false) }
+    var seconds by remember(gameId) { mutableIntStateOf(30) }
+    var timed by remember(gameId) { mutableStateOf(false) }
+    val round = remember(gameId, level) { makeSkillRound(category, mode, level) }
+    val isMemory = category == 0
+    LaunchedEffect(gameId, level) {
+        reveal = isMemory
+        if (isMemory) { delay(2600); reveal = false }
+    }
+    LaunchedEffect(timed, seconds, answered) {
+        if (timed && seconds > 0 && !answered) { delay(1000); seconds-- }
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(round.title, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("مرحله: " + level + "     امتیاز: " + score, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(if (timed) "زمان: " + seconds + " ثانیه" else "زمان: آزاد")
+            TextButton(onClick = onBack) { Text("بازگشت") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = !timed, onClick = { timed = false }, label = { Text("آزاد") })
+            FilterChip(selected = timed, onClick = { timed = true; seconds = 30 }, label = { Text("۳۰ ثانیه") })
+        }
+        if (isMemory && reveal) {
+            Text("با دقت نگاه کن و به خاطر بسپار:", fontWeight = FontWeight.Bold)
+            Text(round.study, fontSize = 23.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text("پس از چند لحظه گزینه‌ها نمایش داده می‌شوند.")
+        } else {
+            if (isMemory) Text("حالا آنچه را به خاطر سپردی انتخاب کن.", fontWeight = FontWeight.Bold)
+            else Text(round.study, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(round.prompt, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            round.choices.forEach { choice ->
+                OutlinedButton(onClick = {
+                    if (!answered && (!timed || seconds > 0)) {
+                        selected = choice; answered = true
+                        if (choice == round.answer) score += 10 + level
+                    }
+                }, modifier = Modifier.fillMaxWidth(), enabled = !answered && (!timed || seconds > 0)) {
+                    Text(choice, fontSize = 16.sp)
+                }
+            }
+        }
+        if (answered) {
+            Text(if (selected == round.answer) "آفرین! پاسخ درست است." else "پاسخ درست: " + round.answer,
+                color = if (selected == round.answer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+            Button(onClick = { level++; selected = ""; answered = false; seconds = 30; hint = false }, Modifier.fillMaxWidth()) {
+                Text("مرحله بعد")
+            }
+        } else if (timed && seconds == 0) {
+            Text("زمان این مرحله به پایان رسید.")
+            OutlinedButton(onClick = { seconds = 30; timed = false }, Modifier.fillMaxWidth()) { Text("ادامه بدون زمان") }
+        }
+        TextButton(onClick = { hint = true }) { Text("راهنمایی") }
+        if (hint) Text(round.hint, color = MaterialTheme.colorScheme.secondary)
+        Spacer(Modifier.weight(1f))
+        Text("بازی‌خانه ذهن برتر", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
