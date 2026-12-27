@@ -88,7 +88,7 @@ private fun makeChallenge(kind: Int, level: Int): Challenge {
             val sequence = listOf(start, start + 2, start + 4, start + 6)
             val answer = sequence.last() + 2
             val options = listOf(answer, answer + 1, answer - 1, answer + 3)
-            Challenge("عدد بعدی این الگو چیست؟\\n\\n${sequence.joinToString(\" ، \") } ، ؟", options.map { it.toString() }, 0, "هر بار دو واحد اضافه شده است.")
+            Challenge("عدد بعدی این الگو چیست؟\n\n${sequence.joinToString(" ، ")} ، ؟", options.map { it.toString() }, 0, "هر بار دو واحد اضافه شده است.")
         }
         5 -> {
             val target = listOf("کتاب", "درخت", "دریا", "مداد")[level % 4]
