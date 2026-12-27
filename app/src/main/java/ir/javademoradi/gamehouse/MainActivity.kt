@@ -63,11 +63,10 @@ private fun MindHouseApp() {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(colorScheme = palette) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                when (activeGame) {
-                    "memory" -> MemoryMatchGame { activeGame = "" }
-                    "difference" -> DifferenceGame { activeGame = "" }
-                    else -> if (selected == null) HomeScreen { selected = it }
-                    else CategoryScreen(selected!!, onBack = { selected = null }) { activeGame = it }
+                when {
+                    activeGame.isNotEmpty() -> BrainGameScreen(gameId = activeGame, onBack = { activeGame = "" })
+                    selected == null -> HomeScreen { selected = it }
+                    else -> CategoryScreen(selected!!, onBack = { selected = null }) { activeGame = it }
                 }
             }
         }
@@ -116,17 +115,14 @@ private fun CategoryScreen(category: GameCategory, onBack: () -> Unit, onPlay: (
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(category.emoji + "  " + category.title, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text(category.description, fontSize = 16.sp)
-        if (category.title == "حافظه") {
-            GameLaunchCard("نبرد حافظه تصویری", "جفت‌های یکسان را پیدا کن؛ با هر مرحله تعداد کارت‌ها بیشتر می‌شود.", "memory") { onPlay(it) }
-        } else if (category.title == "دقت و تمرکز") {
-            GameLaunchCard("شکارچی تفاوت‌ها", "خانه‌ای را پیدا کن که نماد متفاوتی دارد؛ مراحل دشوارتر می‌شوند.", "difference") { onPlay(it) }
-        } else {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Text("بازی‌های این دسته در مراحل بعدی به برنامه افزوده می‌شوند.",
-                    Modifier.padding(18.dp), fontSize = 15.sp, lineHeight = 25.sp)
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(BrainGameCatalog.gamesFor(category.title)) { game ->
+                GameLaunchCard(game.title, game.description, game.id) { onPlay(it) }
             }
         }
-        Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
             TextButton(onClick = onBack) { Text("← بازگشت") }
         }
