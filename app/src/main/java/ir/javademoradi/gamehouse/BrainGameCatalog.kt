@@ -83,6 +83,40 @@ private fun makeChallenge(kind: Int, level: Int): Challenge {
             val padded = (choices + listOf("دانایی", "بهار", "کتابخانه")).distinct().take(4)
             Challenge("کدام گزینه واژه «$word» را وارونه نشان می‌دهد؟", padded, padded.indexOf(word.reversed()), "حروف واژه را از آخر به اول بخوان.")
         }
+        4 -> {
+            val start = level + 2
+            val sequence = listOf(start, start + 2, start + 4, start + 6)
+            val answer = sequence.last() + 2
+            val options = listOf(answer, answer + 1, answer - 1, answer + 3)
+            Challenge("عدد بعدی این الگو چیست؟\\n\\n${sequence.joinToString(\" ، \") } ، ؟", options.map { it.toString() }, 0, "هر بار دو واحد اضافه شده است.")
+        }
+        5 -> {
+            val target = listOf("کتاب", "درخت", "دریا", "مداد")[level % 4]
+            val answer = mapOf("کتاب" to "مطالعه", "درخت" to "برگ", "دریا" to "موج", "مداد" to "نوشتن").getValue(target)
+            Challenge("کدام واژه با «$target» ارتباط بیشتری دارد؟", listOf(answer, "پنجره", "ابر", "سنگ"), 0, "به ارتباط معنایی واژه‌ها توجه کن.")
+        }
+        6 -> {
+            val number = level + 3
+            val answer = number * 2 + 1
+            Challenge("حاصل عبارت $number × 2 + 1 چند است؟", listOf(answer, answer + 2, answer - 1, answer + 3).map { it.toString() }, 0, "ابتدا ضرب را انجام بده و سپس یک واحد اضافه کن.")
+        }
+        7 -> {
+            Challenge("کدام گزینه با بقیه هم‌گروه نیست؟", listOf("سیب", "موز", "هویج", "انگور"), 2, "سه گزینه میوه هستند و یکی سبزی است.")
+        }
+        8 -> {
+            val number = level + 5
+            val answer = number * number
+            Challenge("مربع عدد $number کدام است؟", listOf(answer, answer + 1, answer - 2, answer + 4).map { it.toString() }, 0, "عدد را در خودش ضرب کن.")
+        }
+        9 -> {
+            val items = listOf(
+                Triple("همه پرندگان بال دارند. گنجشک پرنده است. نتیجه چیست؟", listOf("گنجشک بال دارد", "گنجشک ماهی است", "هیچ نتیجه‌ای نمی‌توان گرفت", "همه جانوران پرنده‌اند"), 0),
+                Triple("اگر امروز دوشنبه باشد، دو روز بعد چه روزی است؟", listOf("سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"), 1),
+                Triple("عدد زوج بعد از ۱۸ کدام است؟", listOf("۱۹", "۲۰", "۲۱", "۲۳"), 1)
+            )
+            val item = items[level % items.size]
+            Challenge(item.first, item.second, item.third, "اطلاعات داده‌شده را قدم‌به‌قدم بررسی کن.")
+        }
         else -> {
             val facts = listOf(
                 Triple("برای به‌خاطر سپردن بهتر، کدام کار مفیدتر است؟", listOf("مرور فاصله‌دار","عجله بدون مرور","حذف استراحت","حواس‌پرتی"),0),
@@ -99,7 +133,7 @@ private fun makeChallenge(kind: Int, level: Int): Challenge {
 @Composable
 fun BrainGameScreen(gameId: String, onBack: () -> Unit) {
     val parts = gameId.split("_")
-    val kind = parts.getOrNull(1)?.toIntOrNull()?.rem(5) ?: 0
+    val kind = parts.getOrNull(1)?.toIntOrNull()?.rem(10) ?: 0
     var level by remember(gameId) { mutableIntStateOf(1) }
     var score by remember(gameId) { mutableIntStateOf(0) }
     var selected by remember(gameId) { mutableIntStateOf(-1) }
