@@ -405,8 +405,10 @@ private fun makeSkillRound(category: Int, mode: Int, level: Int): SkillRound {
         1 -> {
             val target = listOf("◆", "▲", "●", "■")[(level - 1) % 4]
             val targetIndex = (level * 3) % 4
-            val options = listOf("●", "▲", "■", "◆").mapIndexed { i, symbol ->
-                "گزینه " + (i + 1) + ": " + if (i == targetIndex) target else symbol
+            val distinctSymbols = listOf("●", "▲", "■", "◆").filter { it != target }.take(3).toMutableList()
+            distinctSymbols.add(targetIndex, target)
+            val options = distinctSymbols.mapIndexed { i, symbol ->
+                "گزینه " + (i + 1) + ": " + symbol
             }
             SkillRound("ردیابی نشانه", "نماد هدف: " + target, "کدام گزینه نماد هدف را دارد؟",
                 options, "گزینه " + (targetIndex + 1) + ": " + target, "شکل هدف را با چهار گزینه مقایسه کن.")
