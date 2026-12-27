@@ -433,7 +433,7 @@ private fun makeSkillRound(category: Int, mode: Int, level: Int): SkillRound {
                 listOf("پرنده", "دریا", "کوه", "دفتر"), "پرنده", "برای هر واژه یک تصویر ذهنی بساز.")
         }
         4 -> {
-            val shapes = listOf("●", "▲", "◆", "■").let { list -> List(5) { list[(it + level) % it.size] } }
+            val shapes = listOf("●", "▲", "◆", "■").let { list -> List(5) { index -> list[(index + level) % list.size] } }
             val answer = shapes.joinToString(" ")
             SkillRound("ردیف شکل‌ها", answer, "کدام گزینه همان ردیف را نشان می‌دهد؟",
                 listOf(answer, shapes.reversed().joinToString(" "), (shapes.drop(1) + shapes.first()).joinToString(" "), "● ▲ ■ ◆ ●"),
