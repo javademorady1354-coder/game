@@ -64,6 +64,8 @@ private fun MindHouseApp() {
         MaterialTheme(colorScheme = palette) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 when {
+                    activeGame == "0_0" -> MemoryMatchGame(onBack = { activeGame = "" })
+                    activeGame == "1_0" -> DifferenceGame(onBack = { activeGame = "" })
                     activeGame.isNotEmpty() -> BrainGameScreen(gameId = activeGame, onBack = { activeGame = "" })
                     selected == null -> HomeScreen { selected = it }
                     else -> CategoryScreen(selected!!, onBack = { selected = null }) { activeGame = it }
