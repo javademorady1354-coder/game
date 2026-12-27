@@ -299,7 +299,6 @@ private fun DifferenceGame(onBack: () -> Unit) {
     }
     LaunchedEffect(Unit) { newRound() }
     Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("بازگشت ←", Modifier.clickable { onBack() }.padding(6.dp), color = MaterialTheme.colorScheme.primary)
         Text("🎯 شکارچی تفاوت‌ها", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("مرحله: $level     امتیاز: $score", fontWeight = FontWeight.SemiBold)
         Text("زمان: " + if (timeLimit == 0) "آزاد" else "${remainingSeconds} ثانیه",
