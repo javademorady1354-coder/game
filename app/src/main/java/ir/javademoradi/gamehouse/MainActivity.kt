@@ -114,8 +114,6 @@ private fun HomeScreen(onSelect: (GameCategory) -> Unit) {
 @Composable
 private fun CategoryScreen(category: GameCategory, onBack: () -> Unit, onPlay: (String) -> Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("بازگشت ←", Modifier.clickable { onBack() }.padding(8.dp),
-            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         Text(category.emoji + "  " + category.title, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text(category.description, fontSize = 16.sp)
         if (category.title == "حافظه") {
@@ -127,6 +125,10 @@ private fun CategoryScreen(category: GameCategory, onBack: () -> Unit, onPlay: (
                 Text("بازی‌های این دسته در مراحل بعدی به برنامه افزوده می‌شوند.",
                     Modifier.padding(18.dp), fontSize = 15.sp, lineHeight = 25.sp)
             }
+        }
+        Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            TextButton(onClick = onBack) { Text("← بازگشت") }
         }
     }
 }
@@ -185,7 +187,6 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
         notice = "مرحله $level شروع شد؛ همه جفت‌ها را پیدا کن."
     }
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("بازگشت ←", Modifier.clickable { onBack() }.padding(6.dp), color = MaterialTheme.colorScheme.primary)
         Text("🧠 نبرد حافظه تصویری", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("مرحله: $level     امتیاز: $score     حرکت: $moves", fontWeight = FontWeight.SemiBold)
         Text("زمان: " + if (timeLimit == 0) "آزاد" else "${remainingSeconds} ثانیه",
@@ -246,6 +247,10 @@ private fun MemoryMatchGame(onBack: () -> Unit) {
         OutlinedButton(onClick = { restart() }, Modifier.fillMaxWidth()) { Text("شروع دوباره مرحله") }
         Text("راهنما: جای کارت‌ها را به خاطر بسپار. هر جفت درست ۱۰ امتیاز دارد.",
             fontSize = 12.sp, color = Color.DarkGray)
+        Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            TextButton(onClick = onBack) { Text("← بازگشت") }
+        }
     }
 }
 
@@ -340,6 +345,10 @@ private fun DifferenceGame(onBack: () -> Unit) {
         OutlinedButton(onClick = { newRound() }, Modifier.fillMaxWidth()) { Text("تکرار مرحله") }
         Text("هر پاسخ درست امتیاز دارد. با پیشرفت مرحله‌ها، نمادها متنوع‌تر می‌شوند.",
             fontSize = 12.sp, color = Color.DarkGray)
+        Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            TextButton(onClick = onBack) { Text("← بازگشت") }
+        }
     }
 }
 
