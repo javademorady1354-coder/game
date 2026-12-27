@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -23,7 +25,7 @@ android {
             if (!encodedStore.isNullOrBlank() && !storePasswordValue.isNullOrBlank() && !keyAliasValue.isNullOrBlank() && !keyPasswordValue.isNullOrBlank()) {
                 val keystoreFile = rootProject.file("app/release-keystore.jks")
                 keystoreFile.parentFile.mkdirs()
-                keystoreFile.writeBytes(java.util.Base64.getDecoder().decode(encodedStore))
+                keystoreFile.writeBytes(Base64.getDecoder().decode(encodedStore))
                 storeFile = keystoreFile
                 storePassword = storePasswordValue!!
                 keyAlias = keyAliasValue!!
